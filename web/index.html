@@ -25,8 +25,8 @@
   #panel.collapsed h1 { font-size: 13px; }
   #panel.collapsed #panel-body { display: none; }
   @media (max-width: 700px) { #panel { width: 230px; } }
-  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-  .tabs button { flex: 1; padding: 6px 0; border: 1px solid var(--accent); background: transparent;
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tabs button { flex: 1 1 30%; padding: 6px 2px; font-size: 12px; border: 1px solid var(--accent); background: transparent;
                  color: var(--accent); border-radius: 6px; cursor: pointer; font: inherit; }
   .tabs button.on { background: var(--accent); color: #fff; }
   #legend { width: 100%; height: 12px; border-radius: 3px; display: block; }
@@ -36,6 +36,8 @@
   label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
   input[type=range] { width: 100%; }
   .leaflet-container { font-family: inherit; }
+  .arrow { pointer-events: none; }
+  .arrow svg { display: block; overflow: visible; }
   .place { pointer-events: none; }
   .place i { position: absolute; left: 2px; top: 2px; width: 6px; height: 6px; border-radius: 50%;
              background: #111; border: 1.5px solid #fff; box-sizing: content-box; margin: -1.5px 0 0 -1.5px; }
@@ -54,8 +56,11 @@
 <div id="panel">
   <div id="panel-head"><h1>Lozère – prévision du lendemain</h1><button id="toggle" type="button" aria-label="Réduire ou ouvrir le menu" aria-expanded="true">▾</button></div>
   <div class="tabs">
-    <button id="b-tn" class="on">Tn (nuit)</button>
-    <button id="b-tx">Tx (jour)</button>
+    <button data-var="tn" class="on">Tn (nuit)</button>
+    <button data-var="tx">Tx (jour)</button>
+    <button data-var="rain" hidden>Pluie 24 h</button>
+    <button data-var="snow" hidden>Neige 24 h</button>
+    <button data-var="gust" hidden>Rafales</button>
   </div>
   <canvas id="legend"></canvas>
   <div id="scale"><span id="vmin"></span><span id="vmax"></span></div>
@@ -63,9 +68,11 @@
   <label>Opacité des couleurs <input id="op" type="range" min="0.2" max="1" step="0.05" value="0.85"></label>
   <label class="chk"><input type="checkbox" id="c-fill" checked> Couleurs</label>
   <label class="chk"><input type="checkbox" id="c-lines" checked> Isolignes (fines : 1 °C, épaisses : 5 °C)</label>
+  <label class="chk"><input type="checkbox" id="c-arrows" checked> Flèches du vent (onglet Rafales)</label>
   <label class="chk"><input type="checkbox" id="c-places" checked> Villes et villages (plus de 300 hab.)</label>
   <div id="places-status" style="font-size:11px;color:var(--muted);margin:-2px 0 2px 22px"></div>
   <label class="chk"><input type="checkbox" id="c-veil"> Voile : zones nuageuses ou ventées (indice faible)</label>
+  <div id="tabnote" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
   <div id="busy" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
   <div id="info">Chargement…</div>
   <div id="stale"></div>
@@ -121,8 +128,9 @@ function drawLegend() {
   const stops = meta[current].stops || meta.palette.map((c, i) => [i / (meta.palette.length - 1), c]);
   stops.forEach(([pos, col]) => g.addColorStop(Math.min(Math.max(pos, 0), 1), col));
   ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 1);
-  document.getElementById('vmin').textContent = meta[current].vmin + ' °C';
-  document.getElementById('vmax').textContent = meta[current].vmax + ' °C';
+  const unit = meta[current].unit || '°C';
+  document.getElementById('vmin').textContent = meta[current].vmin + ' ' + unit;
+  document.getElementById('vmax').textContent = meta[current].vmax + ' ' + unit;
 }
 
 async function loadField(name) {
@@ -310,8 +318,8 @@ function applyToggles(map) {
 
 async function setVar(name, map) {
   current = name;
-  document.getElementById('b-tn').classList.toggle('on', name === 'tn');
-  document.getElementById('b-tx').classList.toggle('on', name === 'tx');
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.var === name));
+  document.getElementById('tabnote').textContent = meta[name].note || '';
   clearLayers(map);
   drawLegend();
   loadBin(name);                                   // charge la grille pour la lecture au survol
@@ -322,6 +330,9 @@ async function setVar(name, map) {
       L.latLngBounds(meta.bounds_latlng), { pane: 'veil', interactive: false });
   }
   applyToggles(map);
+  if (name === 'gust') await loadArrows();
+  refreshArrows(map);
+  if (meta[name].lines === false) return;                     // pluie, neige, rafales : pas d'isolignes
   if (typeof d3 === 'undefined' || !d3.contours) return;     // sans la bibliothèque : couleurs seules
   const busy = document.getElementById('busy');
   busy.textContent = 'Calcul des isolignes…';
@@ -371,6 +382,34 @@ async function loadPlaces() {
   } catch (e) { console.warn('communes indisponibles', e); }
   status.textContent = 'liste des communes indisponible';
   return [];
+}
+
+let arrowData = null, arrowLayer = null;
+
+async function loadArrows() {
+  if (arrowData) return;
+  try {
+    const r = await fetch('gust_arrows.json?v=' + encodeURIComponent(meta.generated_at));
+    arrowData = r.ok ? await r.json() : [];
+  } catch (e) { arrowData = []; }
+}
+
+function refreshArrows(map) {
+  // Flèches : sens vers lequel souffle le vent à l'heure de la rafale maximale ; une tous les 3 km, une sur deux en
+  // vue d'ensemble pour rester lisible.
+  if (arrowLayer) { map.removeLayer(arrowLayer); arrowLayer = null; }
+  if (current !== 'gust' || !arrowData || !arrowData.length || !document.getElementById('c-arrows').checked) return;
+  const k = map.getZoom() < 10 ? 2 : 1;
+  const view = map.getBounds().pad(0.05), group = L.layerGroup();
+  for (const a of arrowData) {
+    if (a.i % k || a.j % k || !view.contains([a.lat, a.lon])) continue;
+    const size = Math.round(14 + Math.min(14, a.g / 8));
+    group.addLayer(L.marker([a.lat, a.lon], { pane: 'arrows', interactive: false, keyboard: false,
+      icon: L.divIcon({ className: 'arrow', iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+        html: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="transform:rotate(${a.dir}deg)">` +
+              `<path d="M12 1 L20 22 L12 17 L4 22 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>` }) }));
+  }
+  arrowLayer = group.addTo(map);
 }
 
 function escapeHtml(t) {
@@ -442,6 +481,7 @@ async function init() {
   // Voile blanc partout sauf à l'intérieur du département
   map.createPane('veil').style.zIndex = 420;
   map.createPane('lines').style.zIndex = 430;
+  map.createPane('arrows').style.zIndex = 436;
   map.createPane('labels').style.zIndex = 440;
   map.createPane('places').style.zIndex = 445;
   map.createPane('mask').style.zIndex = 450;
@@ -452,17 +492,20 @@ async function init() {
   L.geoJSON(geo, { pane: 'border', interactive: false,
     style: { color: '#333', weight: 1.5, fill: false } }).addTo(map);
 
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.hidden = !meta[b.dataset.var];                          // onglet absent si les données ICON manquent
+    b.onclick = () => setVar(b.dataset.var, map);
+  });
   setVar('tn', map);
-  document.getElementById('b-tn').onclick = () => setVar('tn', map);
-  document.getElementById('b-tx').onclick = () => setVar('tx', map);
   document.getElementById('op').oninput = () => applyToggles(map);
   document.getElementById('c-fill').onchange = () => applyToggles(map);
   document.getElementById('c-lines').onchange = () => applyToggles(map);
   document.getElementById('c-veil').onchange = () => applyToggles(map);
   document.getElementById('c-places').onchange = () => refreshPlaces(map);
+  document.getElementById('c-arrows').onchange = () => refreshArrows(map);
   places = await loadPlaces();
   refreshPlaces(map);
-  map.on('moveend', () => refreshPlaces(map));
+  map.on('moveend', () => { refreshPlaces(map); refreshArrows(map); });
 
   // Température au survol de la souris (et, sur écran tactile, au toucher)
   const tip = document.getElementById('tip');
@@ -475,7 +518,7 @@ async function init() {
       raf = null;
       const v = hovering ? valueAt(ll) : null;
       if (v === null) { tip.style.display = 'none'; return; }
-      tip.textContent = `${current === 'tn' ? 'Tn' : 'Tx'} ${v.toFixed(1)} °C`;
+      tip.textContent = `${meta[current].label || current} ${v.toFixed(meta[current].decimals ?? 1)} ${meta[current].unit || '°C'}`;
       tip.style.left = (cx + 14) + 'px';
       tip.style.top = (cy + 14) + 'px';
       tip.style.display = 'block';
@@ -487,7 +530,7 @@ async function init() {
     const v = valueAt(e.latlng);
     if (v === null) return;
     L.popup({ closeButton: false }).setLatLng(e.latlng)
-      .setContent(`<b>${v.toFixed(1)} °C</b> (${current === 'tn' ? 'Tn' : 'Tx'})`).openOn(map);
+      .setContent(`<b>${v.toFixed(meta[current].decimals ?? 1)} ${meta[current].unit || '°C'}</b> (${meta[current].label || current})`).openOn(map);
   });
 
   const missing = (meta.missing_inputs || []).join(', ');
