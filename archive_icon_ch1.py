@@ -24,6 +24,7 @@ Cron conseillé : toutes les 3 h (les données disparaissent après 24 h).
 """
 import argparse
 import datetime as dt
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -225,6 +226,25 @@ def archive_run(ref: dt.datetime, variables):
         print(f"{out.name} écrit ({len(leads)} échéances, {idx.size} mailles).")
 
 
+def list_params(pattern=r"PREC|SNOW|VMAX|GUST|FF_|DD_|WIND|HZERO"):
+    """Affiche les paramètres de la collection ICON-CH1 liés à la pluie, la neige et au vent (fichier « params » de MeteoSwiss)."""
+    r = requests.get(f"{STAC}/collections/{COLLECTION}/assets", timeout=60)
+    r.raise_for_status()
+    assets = r.json()["assets"]
+    print("Fichiers de la collection :", [a["id"] for a in assets])
+    cand = [a for a in assets if "param" in a["id"].lower()]
+    if not cand:
+        print("Aucun fichier de paramètres trouvé.")
+        return
+    txt = requests.get(cand[0]["href"], timeout=60).text
+    lines = txt.splitlines()
+    print(f"{cand[0]['id']} : {len(lines)} lignes ; en-tête : {lines[0][:200] if lines else ''}")
+    rx = re.compile(pattern, re.I)
+    for line in lines:
+        if rx.search(line):
+            print("  ", line[:220])
+
+
 def probe():
     """Indique, pour les derniers runs, si T_2M est disponible à +0 h et +33 h (diagnostic de la requête API)."""
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
@@ -240,10 +260,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check-domain", action="store_true")
     ap.add_argument("--probe", action="store_true", help="disponibilité des derniers runs")
+    ap.add_argument("--list-params", action="store_true", help="paramètres ICON (pluie, neige, vent) proposés par MeteoSwiss")
     ap.add_argument("--ref", help="Run UTC, ex. 2026-10-24T12")
     ap.add_argument("--vars", nargs="+", default=["T_2M"])
     args = ap.parse_args()
 
+    if args.list_params:
+        list_params()
+        return
     if args.probe:
         probe()
         return

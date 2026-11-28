@@ -29,7 +29,8 @@ TZ = ZoneInfo("Europe/Paris")
 GRID_M = 150            # maille de travail (Lambert-93)
 FILL_UPSAMPLE = 2       # suréchantillonnage cubique de l'image de couleurs : dégradés doux, sans pixels visibles
 SMOOTH_SIGMA = 0.8      # lissage léger (en mailles de 150 m) : bords nets mais arrondis
-EXTRA_VARS = ["U_10M", "V_10M", "CLCT"]   # vent à 10 m et nébulosité, pour l'indice d'inversion
+EXTRA_VARS = ["U_10M", "V_10M", "CLCT"]      # vent à 10 m et nébulosité, pour l'indice d'inversion
+OPTIONAL_VARS = ["TOT_PREC", "VMAX_10M", "SNOW_GSP", "SNOW_CON"]   # pluie, rafales, neige : utilisées si elles existent
 NODATA_INT = -32768     # valeur "vide" dans les .bin (température x10 en int16)
 HERE = Path(__file__).resolve().parent
 
@@ -339,6 +340,42 @@ PALETTES = {
 }
 
 
+# Palettes à ÉCHELLE FIXE (valeur, couleur) pour la pluie, la neige et les rafales
+FIXED_PALETTES = {
+    "rain": [(0.0, "#f4f8ff"), (0.2, "#cfe6ff"), (1.0, "#8cc4ff"), (3.0, "#3f93f5"), (7.0, "#1c5fd6"), (15.0, "#2d2db0"),
+             (30.0, "#7a2bbf"), (60.0, "#c21fb4"), (100.0, "#ff1f8a")],
+    "snow": [(0.0, "#f4f8ff"), (0.5, "#dff3ff"), (2.0, "#a8dcff"), (5.0, "#6fb8ff"), (10.0, "#4a86f0"), (20.0, "#5b4fd6"),
+             (40.0, "#9a3fd0"), (70.0, "#d93fb8")],
+    "gust": [(0.0, "#e8f5e9"), (20.0, "#d9f2d9"), (40.0, "#7fd67f"), (55.0, "#d5e84a"), (70.0, "#ffd23a"), (90.0, "#ff9a1f"),
+             (110.0, "#ff4d1f"), (130.0, "#d6124a"), (160.0, "#8b1a9c")],
+}
+PRODUCTS = {
+    "rain": {"label": "Pluie 24 h", "unit": "mm", "decimals": 1},
+    "snow": {"label": "Neige 24 h", "unit": "cm", "decimals": 1},
+    "gust": {"label": "Rafales max", "unit": "km/h", "decimals": 0},
+}
+
+
+def fixed_rgb(values, name):
+    from matplotlib.colors import to_rgb
+    T = np.array([a for a, _ in FIXED_PALETTES[name]])
+    C = np.array([to_rgb(c) for _, c in FIXED_PALETTES[name]])
+    v = np.asarray(values, dtype=float)
+    return np.stack([np.interp(v, T, C[:, j]) for j in range(3)], axis=-1)
+
+
+def fixed_stops(vmin, vmax, name):
+    from matplotlib.colors import to_hex
+    span = float(vmax - vmin)
+    stops = [[0.0, to_hex(fixed_rgb(vmin, name))]]
+    for a, c in FIXED_PALETTES[name]:
+        pos = (a - vmin) / span
+        if 1e-6 < pos < 1 - 1e-6:
+            stops.append([round(pos, 5), c])
+    stops.append([1.0, to_hex(fixed_rgb(vmax, name))])
+    return stops
+
+
 def lozere_anchors(vmin, vmax, pal="lozere"):
     """
     Ancres (température, couleur) d'une palette de PALETTES, températures croissantes :
@@ -384,6 +421,8 @@ def lozere_rgb(values, vmin, vmax, pal="lozere"):
 def palette_stops(vmin, vmax, cmap_name="lozere"):
     """Couleurs de la légende : liste [position entre 0 et 1, couleur], positions croissantes."""
     from matplotlib.colors import to_hex
+    if cmap_name in FIXED_PALETTES:
+        return fixed_stops(vmin, vmax, cmap_name)
     if cmap_name not in PALETTES:
         pal = palette_hex(cmap_name)
         return [[i / (len(pal) - 1), c] for i, c in enumerate(pal)]
@@ -400,6 +439,11 @@ def palette_stops(vmin, vmax, cmap_name="lozere"):
 
 def colorize(arr, vmin, vmax, cmap_name="lozere"):
     from PIL import Image
+    if cmap_name in FIXED_PALETTES:
+        rgb = fixed_rgb(np.nan_to_num(arr, nan=vmin), cmap_name)
+        rgba = np.concatenate([(rgb * 255).round().astype("uint8"), np.zeros(rgb.shape[:-1] + (1,), "uint8")], axis=-1)
+        rgba[..., 3] = np.where(np.isnan(arr), 0, 255)
+        return Image.fromarray(rgba, "RGBA")
     if cmap_name in PALETTES:
         rgb = lozere_rgb(np.nan_to_num(arr, nan=vmin), vmin, vmax, cmap_name)
         rgba = np.concatenate([(rgb * 255).round().astype("uint8"), np.zeros(rgb.shape[:-1] + (1,), "uint8")], axis=-1)
@@ -432,7 +476,7 @@ def veil_image(alpha):
 
 
 def encode_int16(arr):
-    q = np.rint(np.nan_to_num(arr, nan=0) * 10).astype("<i2")
+    q = np.clip(np.rint(np.nan_to_num(arr, nan=0) * 10), -3200, 3200).astype("<i2")
     q[np.isnan(arr)] = NODATA_INT
     return q.tobytes()
 
@@ -448,6 +492,46 @@ def upsample_fill(a, factor=FILL_UPSAMPLE):
         idx = distance_transform_edt(bad, return_distances=False, return_indices=True)
         a = a[tuple(idx)]
     return zoom(a, factor, order=3, mode="nearest").astype("float32")
+
+
+def weather_fields(extra, t2m_k, lead_hours, run_utc):
+    """
+    Pluie, neige et rafales de la journée locale du lendemain (0 h - 0 h), PAR MAILLE d'ICON.
+    Renvoie ({nom: valeurs}, {nom: note}) ; les produits dont les variables ICON manquent sont simplement absents.
+    """
+    import products
+    leads = np.asarray(lead_hours)
+    win = products.day_window(run_utc, leads)
+    period = f"Du {win['start_local']:%d/%m} 0 h au {win['end_local']:%d/%m} 0 h (heure locale)"
+    fields, notes = {}, {}
+    P = extra.get("TOT_PREC")
+    if P is not None:
+        r, ex = products.rain24(P, leads, win)
+        fields["rain"] = r
+        notes["rain"] = f"{period}. Cumul ICON-CH1 interpolé, sans correction de relief." + (
+            f" Les {ex} dernière(s) heure(s) manquante(s) sont complétées au rythme des 6 heures précédentes." if ex else "")
+        parts = [extra[k] for k in ("SNOW_GSP", "SNOW_CON") if k in extra]
+        if parts:
+            sn, ex2 = products.snow24_from_accumulated(parts, leads, win)
+            how = "Neige simulée par ICON (équivalent en eau x 10 cm par mm)."
+        elif t2m_k is not None:
+            sn, ex2 = products.snow24_derived(P, t2m_k - 273.15, leads, win)
+            how = ("Neige ESTIMÉE : précipitations des heures où la température d'ICON est proche de 0 °C ou négative, "
+                   "x 10 cm par mm.")
+        else:
+            sn, ex2, how = None, 0, ""
+        if sn is not None:
+            fields["snow"] = sn
+            notes["snow"] = f"{period}. {how}" + (f" Les {ex2} dernière(s) heure(s) manquante(s) sont complétées." if ex2 else "")
+    u, v = extra.get("U_10M"), extra.get("V_10M")
+    if u is not None and v is not None:
+        vm = extra.get("VMAX_10M")
+        g, bearing, uu, vv = products.gust24(vm, u, v, leads, win)
+        fields["gust"], fields["gust_u"], fields["gust_v"] = g * 3.6, uu, vv
+        notes["gust"] = (f"{period}. " + ("Rafale maximale d'ICON-CH1 (VMAX_10M)." if vm is not None else
+                         "Rafale ESTIMÉE (1,6 x vent moyen) : VMAX_10M indisponible.")
+                         + " Flèche : sens vers lequel souffle le vent au moment de la rafale maximale.")
+    return fields, notes
 
 
 def smooth_field(a, sigma=SMOOTH_SIGMA):
@@ -523,6 +607,47 @@ def record_history(tn, tx, tn_pre, tx_pre, layers, transform, to_l93, run_utc, w
     print(f"Historique : prévision aux {len(rows)} stations enregistrée dans {path.name}")
 
 
+def render_weather_products(fields, notes, pts, X, Y, inside, transform, out, meta, to_wgs):
+    """Écrit pluie.png/.bin, neige, rafales et gust_arrows.json ; complète meta."""
+    from scipy.interpolate import griddata
+    for pname in ("rain", "snow", "gust"):
+        if pname not in fields:
+            print(f"  {PRODUCTS[pname]['label']} : variables ICON indisponibles, onglet absent.")
+            continue
+        spec = PRODUCTS[pname]
+        g = griddata(pts, fields[pname], (X, Y), method="linear").astype("float32")
+        g = np.where(np.isfinite(g), g, np.nanmean(fields[pname]))
+        g = np.maximum(smooth_field(g), 0.0)
+        gm = np.where(inside, g, np.nan)
+        merc, _ = to_mercator(gm, transform)
+        merc_full, _ = to_mercator(g, transform)
+        dmax = float(np.nanmax(merc))
+        anchors = [a for a, _ in FIXED_PALETTES[pname]]
+        vmin_p, vmax_p = 0.0, next((a for a in anchors if a >= dmax and a > 0), anchors[-1])
+        colorize(np.maximum(upsample_fill(merc_full), 0.0), vmin_p, vmax_p, pname).convert("RGB").save(out / f"{pname}.png", optimize=True)
+        (out / f"{pname}.bin").write_bytes(encode_int16(merc_full))
+        meta[pname] = {"vmin": vmin_p, "vmax": float(vmax_p), "min": float(np.nanmin(merc)), "max": dmax,
+                       "stops": palette_stops(vmin_p, vmax_p, pname), "cmap": pname, "label": spec["label"],
+                       "unit": spec["unit"], "decimals": spec["decimals"], "lines": False, "note": notes[pname]}
+        print(f"  {spec['label']} : de {meta[pname]['min']:.1f} à {dmax:.1f} {spec['unit']} dans le département")
+        if pname == "gust":
+            uu = griddata(pts, fields["gust_u"], (X, Y), method="linear")
+            vv = griddata(pts, fields["gust_v"], (X, Y), method="linear")
+            uu, vv = (np.where(np.isfinite(a), a, 0.0) for a in (uu, vv))
+            step_c = max(int(round(3000.0 / GRID_M)), 1)                       # une flèche tous les 3 km
+            arrows = []
+            for r_ in range(step_c // 2, X.shape[0], step_c):
+                for c_ in range(step_c // 2, X.shape[1], step_c):
+                    if not inside[r_, c_]:
+                        continue
+                    lon_, lat_ = to_wgs.transform(float(X[r_, c_]), float(Y[r_, c_]))
+                    bearing = (np.degrees(np.arctan2(uu[r_, c_], vv[r_, c_])) + 360.0) % 360.0
+                    arrows.append({"lat": round(lat_, 5), "lon": round(lon_, 5), "dir": round(float(bearing)),
+                                   "g": round(float(g[r_, c_])), "i": c_ // step_c, "j": r_ // step_c})
+            (out / "gust_arrows.json").write_text(json.dumps(arrows, separators=(",", ":")), encoding="utf-8")
+            meta["gust"]["arrows"] = len(arrows)
+
+
 def build_site(lat, lon, tn_pts, tx_pts, run_utc, win_info, geojson, out_dir, cmap="lozere", ctx=None):
     from pyproj import Transformer
     from rasterio.features import geometry_mask
@@ -581,9 +706,19 @@ def build_site(lat, lon, tn_pts, tx_pts, run_utc, win_info, geojson, out_dir, cm
         (out / f"{name}.bin").write_bytes(encode_int16(merc_full))   # champ complet : isolignes et lecture au survol
         meta[name] = {"vmin": vmin, "vmax": vmax,
                       "min": float(np.nanmin(merc)), "max": float(np.nanmax(merc)),
-                      "stops": palette_stops(vmin, vmax, pal), "cmap": pal}
+                      "stops": palette_stops(vmin, vmax, pal), "cmap": pal,
+                      "label": name.upper()[0] + name[1:], "unit": "°C", "decimals": 1, "lines": True}
         meta["width"], meta["height"] = int(merc.shape[1]), int(merc.shape[0])
         meta["bounds_3857"] = [float(b) for b in bounds]
+    # --- Pluie 24 h, neige 24 h, rafales maximales : journée locale du lendemain (0 h - 0 h)
+    try:
+        fields, notes = weather_fields(ctx.get("extra", {}), ctx.get("t2m_k"), ctx["lead_hours"], run_utc)
+    except Exception as e:
+        print(f"ATTENTION : pluie, neige et rafales non calculées ({type(e).__name__}: {e})")
+        fields, notes = {}, {}
+    render_weather_products(fields, notes, pts, X, Y, inside, transform, out, meta,
+                            Transformer.from_crs(2154, 4326, always_xy=True))
+
     if ctx.get("layers") and "alpha" in ctx["layers"]:
         a_m, _ = to_mercator(np.where(inside, ctx["layers"]["alpha"], np.nan).astype("float32"), transform)
         veil_image(a_m).save(out / "alpha.png", optimize=True)
@@ -636,7 +771,13 @@ def fetch_run(refs, wait_minutes):
     if chosen is None:
         raise RuntimeError("Aucun des runs demandés n'est complet : "
                            + ", ".join(f"{r:%d/%m %H} UTC" for r in refs))
-    icon.archive_run(chosen, ["T_2M"] + EXTRA_VARS)
+    optional = []
+    for var in OPTIONAL_VARS:
+        if icon.find_item(chosen, var, 6):
+            optional.append(var)
+        else:
+            print(f"Variable optionnelle {var} absente chez MeteoSwiss pour ce run.")
+    icon.archive_run(chosen, ["T_2M"] + EXTRA_VARS + optional)
     return icon.OUT_DIR / f"{chosen:%Y%m%dT%H}Z_T_2M.npz"
 
 
@@ -671,21 +812,24 @@ def main():
     info["fallback"] = run_utc.hour != 12
 
     extra = {}
-    for var in EXTRA_VARS:
+    for var in EXTRA_VARS + OPTIONAL_VARS:
         pv = npz.with_name(npz.name.replace("_T_2M", f"_{var}"))
         if pv.exists():
             dv = np.load(pv)
             if dv["values"].shape == d["values"].shape:
                 extra[var] = dv["values"]
                 continue
-        print(f"Variable {var} absente ou incomplète pour ce run.")
+        if var in EXTRA_VARS:
+            print(f"Variable {var} absente ou incomplète pour ce run.")
+        else:
+            print(f"Variable optionnelle {var} non disponible.")
     hsurf = None
     try:
         import archive_icon_ch1 as icon
         hsurf = icon.load_hsurf()
     except Exception as e:   # réseau absent en test local, etc.
         print(f"Altitude du relief ICON indisponible ({type(e).__name__}) : repli sur le MNT lissé.")
-    ctx = {"lead_hours": d["lead_hours"], "extra": extra, "hsurf": hsurf, "force_alpha": args.force_alpha,
+    ctx = {"lead_hours": d["lead_hours"], "extra": extra, "t2m_k": d["values"], "hsurf": hsurf, "force_alpha": args.force_alpha,
            "record": not args.no_history}
     build_site(d["lat"], d["lon"], tn_pts, tx_pts, run_utc, info,
                args.geojson, args.out, args.cmap, ctx=ctx)
