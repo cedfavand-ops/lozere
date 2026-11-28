@@ -41,6 +41,11 @@ jobs:
         continue-on-error: true
         run: python archive_icon_ch1.py --check-domain
 
+      - name: Diagnostic paramètres ICON pluie, neige, vent (lancement manuel uniquement)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: python archive_icon_ch1.py --list-params
+
       - name: Diagnostic disponibilité des runs (lancement manuel uniquement)
         if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
