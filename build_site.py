@@ -326,11 +326,21 @@ PALETTES = {
         "warm": [("#19d3f0", 3.0), ("#3ee06a", 7.0), ("#b6ec2f", 10.0), ("#ffe600", 13.0),
                  ("#ff9d00", 18.0), ("#ff5a00", 22.0), ("#ff1a1a", 26.0)],
     },
-    # Tn : mêmes 4 couleurs froides, puis des teintes bien distinctes sur la plage des nuits (peu de bleus)
+    # Tn : palette en TEMPÉRATURES ABSOLUES, pensée pour les nuits : le froid est détaillé (une teinte nouvelle tous les 2 °C),
+    # les cuvettes à froid (-6 °C et moins) sont bleu foncé à violet, et le jaune / l'orange sont réservés aux valeurs douces.
     "tn": {
-        "cold": ["#ffc2e9", "#8e3fd6", "#22249a", "#2f7bff"],
-        "warm": [("#00e5ff", -2.0), ("#00e0a0", 0.0), ("#3ee06a", 2.0), ("#b6ec2f", 4.0), ("#ffe600", 6.0),
-                 ("#ff9d00", 9.0), ("#ff5a00", 12.0), ("#ff1a1a", 15.0)],
+        "stops": [(-10.0, "#ffc2e9"),    # rose pâle
+                  (-8.0, "#8e3fd6"),     # violet
+                  (-6.0, "#22249a"),     # bleu foncé
+                  (-4.0, "#2f7bff"),     # bleu
+                  (-2.0, "#00e5ff"),     # cyan
+                  (0.0, "#00e0a0"),      # turquoise
+                  (2.0, "#3ee06a"),      # vert
+                  (4.0, "#b6ec2f"),      # vert-jaune
+                  (6.0, "#ffe600"),      # jaune vif
+                  (9.0, "#ff9d00"),      # orange
+                  (12.0, "#ff5a00"),     # orange vif
+                  (15.0, "#ff1a1a")],    # rouge vif
     },
     # palette à 18 couleurs proposée par l'utilisateur (cyan à +3 °C ... fuchsia à +36 °C)
     "turbo18": {
@@ -385,6 +395,9 @@ def lozere_anchors(vmin, vmax, pal="lozere"):
     Si le minimum de la carte dépasse +1 °C (carte sans gel), le bloc froid reste calé sur +1 °C : la carte démarre alors
     directement dans les bleus/cyan selon sa température réelle. Plage étroite (< 6 °C) : décalages du froid réduits.
     """
+    if "stops" in PALETTES[pal]:                          # palette entièrement en températures absolues
+        st = PALETTES[pal]["stops"]
+        return [(-100.0, st[0][1])] + [(float(t), c) for t, c in st] + [(100.0, st[-1][1])]
     cold, warm = PALETTES[pal]["cold"], PALETTES[pal].get("warm", [])
     base = min(float(vmin), T_COLD_LIMIT)
     R = max(float(vmax) - base, 0.5)
@@ -694,7 +707,7 @@ def build_site(lat, lon, tn_pts, tx_pts, run_utc, win_info, geojson, out_dir, cm
     }
     for name, arr, arr_full in (("tn", tn, tn_full), ("tx", tx, tx_full)):
         merc, bounds = to_mercator(arr, transform)
-        pal = cmap                                                          # même palette dynamique pour Tn et Tx
+        pal = "tn" if (cmap == "lozere" and name == "tn") else cmap       # Tn : palette de nuit (absolue) ; Tx : palette dynamique
         if pal in PALETTES:     # palette calée sur le minimum et le maximum réels de la carte (arrondis au dixième)
             vmin, vmax = round(float(np.nanmin(merc)), 1), round(float(np.nanmax(merc)), 1)
             vmax = max(vmax, vmin + 1.0)
