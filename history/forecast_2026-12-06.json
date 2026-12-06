@@ -229,14 +229,14 @@
    "lat": 44.6544,
    "lon": 3.67182,
    "z_station": 1140,
-   "tn": -10.65,
+   "tn": -10.07,
    "tx": 6.99,
    "tn_icon": -2.95,
    "tx_icon": 6.86,
    "alpha": 0.84,
    "motif": -2.9,
    "dz": -22.6,
-   "station_term": -4.32,
+   "station_term": -3.69,
    "motif_term": -3.93
   },
   {
@@ -858,14 +858,14 @@
    "lat": 44.65631,
    "lon": 3.66988,
    "z_station": 1145,
-   "tn": -10.35,
+   "tn": -9.78,
    "tx": 7.25,
    "tn_icon": -2.84,
    "tx_icon": 7.12,
    "alpha": 0.83,
    "motif": -2.82,
    "dz": -26.38,
-   "station_term": -4.47,
+   "station_term": -3.82,
    "motif_term": -3.82
   },
   {
