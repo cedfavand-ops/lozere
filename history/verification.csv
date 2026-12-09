@@ -1412,3 +1412,7 @@ day,id,name,source,z_station,lat,lon,tn_obs,tx_obs,tn_fc,tx_fc,tn_icon,tx_icon,a
 2026-12-06,DC-STPAUL,Saint-Paul-le-Froid,datacake,1161,44.81033,3.56122,-10.1,9.3,-10.1,6.24,-3.08,6.24,0.82,-2.81,-5.48,,1.16,1.16,5.0
 2026-12-06,DC-RANDON,Châteauneuf-de-Randon (Datacake),datacake,1145,44.65631,3.66988,-10.5,9.8,-9.78,7.25,-2.84,7.12,0.83,-2.82,-26.38,,0.99,0.94,5.0
 2026-12-06,DC-FRAISSE,Doline du Fraisse - Mas-Saint-Chély,datacake,914,44.28222,3.45117,-11.6,11.9,-7.55,9.96,-0.31,9.88,0.93,-2.26,-17.0,,1.16,1.16,5.0
+2026-12-07,DC-MALBOUZON,Prinsuéjols - Malbouzon,datacake,1160,44.70113,3.15201,-9.1,9.0,-10.55,5.96,-1.63,5.99,0.98,-1.95,4.73,,1.14,1.16,5.0
+2026-12-07,DC-STPAUL,Saint-Paul-le-Froid,datacake,1161,44.81033,3.56122,-10.6,7.8,-11.94,5.62,-3.94,5.62,0.96,-2.81,-5.48,,1.16,1.16,5.0
+2026-12-07,DC-RANDON,Châteauneuf-de-Randon (Datacake),datacake,1145,44.65631,3.66988,-11.2,8.9,-11.12,6.78,-3.37,6.65,0.97,-2.82,-26.38,,0.99,0.88,5.0
+2026-12-07,DC-FRAISSE,Doline du Fraisse - Mas-Saint-Chély,datacake,914,44.28222,3.45117,-12.9,3.6,-10.87,6.73,-1.39,6.66,0.94,-2.26,-17.0,,1.16,1.16,5.0
