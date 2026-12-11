@@ -484,14 +484,14 @@
    "lat": 44.25917,
    "lon": 3.93183,
    "z_station": 490.0,
-   "tn": 4.87,
+   "tn": 5.21,
    "tx": 12.12,
    "tn_icon": 5.06,
    "tx_icon": 12.18,
    "alpha": 0.43,
    "motif": 0.13,
    "dz": 4.35,
-   "station_term": 0.52,
+   "station_term": 0.97,
    "motif_term": -0.48
   },
   {
