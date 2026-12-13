@@ -134,7 +134,7 @@
    "alpha": 0.43,
    "motif": 2.8,
    "dz": 52.49,
-   "station_term": -0.0,
+   "station_term": 0.0,
    "motif_term": 0.33
   },
   {
@@ -875,14 +875,14 @@
    "lat": 44.28222,
    "lon": 3.45117,
    "z_station": 914,
-   "tn": -3.44,
+   "tn": -1.89,
    "tx": 6.0,
    "tn_icon": -0.23,
    "tx_icon": 5.92,
    "alpha": 0.88,
    "motif": -2.26,
    "dz": -17.0,
-   "station_term": -0.32,
+   "station_term": 1.61,
    "motif_term": -3.02
   }
  ]
