@@ -41,8 +41,11 @@
   .place { pointer-events: none; }
   .place i { position: absolute; left: 2px; top: 2px; width: 6px; height: 6px; border-radius: 50%;
              background: #111; border: 1.5px solid #fff; box-sizing: content-box; margin: -1.5px 0 0 -1.5px; }
-  .place b { position: absolute; left: 12px; top: -2px; font: 600 12px/14px system-ui, sans-serif; color: #111; white-space: nowrap;
-             text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 2px #fff, 0 0 1px #fff; }
+  .place b { position: absolute; left: 12px; top: -2px; display: flex; align-items: center; gap: 4px;
+             font: 600 12px/14px system-ui, sans-serif; color: #111; white-space: nowrap; }
+  .place b .nm { text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 2px #fff, 0 0 1px #fff; }
+  .place b em { font-style: normal; font-weight: 700; font-size: 11px; line-height: 14px; color: #fff; background: #1d5fd1;
+                border: 1px solid #fff; border-radius: 4px; padding: 0 4px; box-shadow: 0 1px 3px #0007; }
   .place.p1 b { font-size: 14px; font-weight: 700; }
   .place.p2 b { font-size: 13px; }
   .chk { display: flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -69,7 +72,8 @@
   <label class="chk"><input type="checkbox" id="c-fill" checked> Couleurs</label>
   <label class="chk"><input type="checkbox" id="c-lines" checked> Isolignes (fines : 1 °C, épaisses : 5 °C)</label>
   <label class="chk"><input type="checkbox" id="c-arrows" checked> Flèches du vent (onglet Rafales)</label>
-  <label class="chk"><input type="checkbox" id="c-places" checked> Villes et villages (plus de 300 hab.)</label>
+  <label class="chk"><input type="checkbox" id="c-places" checked> Villes et villages (plus de 200 hab.)</label>
+  <label class="chk"><input type="checkbox" id="c-vals" checked> Valeurs affichées aux villes</label>
   <div id="places-status" style="font-size:11px;color:var(--muted);margin:-2px 0 2px 22px"></div>
   <label class="chk"><input type="checkbox" id="c-veil"> Voile : zones nuageuses ou ventées (indice faible)</label>
   <div id="tabnote" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
@@ -86,7 +90,7 @@
 const MAX_AGE_H = 30;         // au-delà, la page signale que la prévision n'a pas été mise à jour
 const NODATA = -32768;
 let meta, overlay, veil = null, current = 'tn';
-let places = [], placeLayer = null;     // communes de plus de 300 habitants (places.json)
+let places = [], placeLayer = null;     // communes de plus de 200 habitants (places.json)
 const vec = { lines: null, labels: null };
 const cache = {};          // grilles brutes (Int16)
 const fieldCache = {};     // grilles en °C (Float32, NaN = vide)
@@ -322,7 +326,7 @@ async function setVar(name, map) {
   document.getElementById('tabnote').textContent = meta[name].note || '';
   clearLayers(map);
   drawLegend();
-  loadBin(name);                                   // charge la grille pour la lecture au survol
+  loadBin(name).then(() => refreshPlaces(map));    // charge la grille (survol, valeurs aux villes) puis rafraîchit les étiquettes
   overlay = L.imageOverlay(name + '.png?v=' + encodeURIComponent(meta.generated_at),
     L.latLngBounds(meta.bounds_latlng), { opacity: +document.getElementById('op').value, interactive: false }).addTo(map);
   if (meta.veil) {
@@ -350,22 +354,23 @@ async function setVar(name, map) {
 }
 
 const PLACES_API = 'https://geo.api.gouv.fr/communes?codeDepartement=48&fields=nom,code,population,centre&format=json&geometry=centre';
-const PLACES_MIN_POP = 300;
+const PLACES_MIN_POP = 200;
 
 async function loadPlaces() {
   // 1) places.json publié avec la carte ; 2) copie gardée dans le navigateur ; 3) API publique geo.api.gouv.fr
   const status = document.getElementById('places-status');
   const ok = list => Array.isArray(list) && list.length >= 10;
+  const keep = list => list.filter(p => p.pop >= PLACES_MIN_POP);
   try {
     const r = await fetch('places.json');
     if (r.ok) {
       const list = await r.json();
-      if (ok(list)) { status.textContent = list.length + ' communes'; return list; }
+      if (ok(list)) { const l = keep(list); status.textContent = l.length + ' communes'; return l; }
     }
   } catch (e) { /* pas de places.json : on essaie la suite */ }
   try {
-    const cached = JSON.parse(localStorage.getItem('lozere_places_v1') || 'null');
-    if (ok(cached)) { status.textContent = cached.length + ' communes (copie locale)'; return cached; }
+    const cached = JSON.parse(localStorage.getItem('lozere_places_v2') || 'null');
+    if (ok(cached)) { const l = keep(cached); status.textContent = l.length + ' communes (copie locale)'; return l; }
   } catch (e) { /* stockage indisponible */ }
   try {
     const r = await fetch(PLACES_API);
@@ -375,7 +380,7 @@ async function loadPlaces() {
       .map(c => ({ name: c.nom, lat: c.centre.coordinates[1], lon: c.centre.coordinates[0], pop: c.population }))
       .sort((a, b) => b.pop - a.pop);
     if (ok(list)) {
-      try { localStorage.setItem('lozere_places_v1', JSON.stringify(list)); } catch (e) { /* ignoré */ }
+      try { localStorage.setItem('lozere_places_v2', JSON.stringify(list)); } catch (e) { /* ignoré */ }
       status.textContent = list.length + ' communes (geo.api.gouv.fr)';
       return list;
     }
@@ -416,9 +421,20 @@ function escapeHtml(t) {
   return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+function placeValue(p) {
+  // valeur de l'onglet affiché au centre de la commune, sous forme compacte : « -3.4° », « 12 mm », « 79 km/h »
+  if (!meta || !meta[current]) return '';
+  const v = valueAt({ lat: p.lat, lng: p.lon });
+  if (v === null) return '';
+  const m = meta[current], unit = m.unit || '°C';
+  const dec = (unit === 'mm' || unit === 'cm') ? (v >= 10 ? 0 : 1) : (m.decimals ?? 1);
+  const txt = v.toFixed(dec);
+  return unit === '°C' ? txt + '°' : txt + ' ' + unit;
+}
+
 function refreshPlaces(map) {
   // Étiquettes des communes, de la plus peuplée à la moins peuplée ; une étiquette qui en chevaucherait une déjà
-  // posée est omise : on voit les plus grandes en vue d'ensemble, toutes (> 300 hab.) en zoomant.
+  // posée est omise : on voit les plus grandes en vue d'ensemble, toutes (> 200 hab.) en zoomant.
   if (placeLayer) { map.removeLayer(placeLayer); placeLayer = null; }
   if (!places.length || !document.getElementById('c-places').checked) return;
   const view = map.getBounds().pad(0.05);
@@ -427,14 +443,17 @@ function refreshPlaces(map) {
     if (!view.contains([p.lat, p.lon]) || !inGeo(p.lat, p.lon)) continue;
     const pt = map.latLngToContainerPoint([p.lat, p.lon]);
     const size = p.pop >= 2000 ? 14 : p.pop >= 1000 ? 13 : 12;
-    const w = p.name.length * size * 0.58 + 16, hgt = size + 6;
+    const val = document.getElementById('c-vals').checked ? placeValue(p) : '';
+    const w = p.name.length * size * 0.58 + 16 + (val ? val.length * 6.5 + 14 : 0), hgt = size + 6;
     const box = [pt.x - 6, pt.y - hgt / 2, pt.x - 6 + w, pt.y + hgt / 2];
     if (boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
     boxes.push(box);
     group.addLayer(L.marker([p.lat, p.lon], {
       pane: 'places', interactive: false, keyboard: false,
       icon: L.divIcon({ className: 'place p' + (p.pop >= 2000 ? 1 : p.pop >= 1000 ? 2 : 3),
-                        html: '<i></i><b>' + escapeHtml(p.name) + '</b>', iconSize: [10, 10], iconAnchor: [5, 5] }) }));
+                        html: '<i></i><b><span class="nm">' + escapeHtml(p.name) + '</span>'
+                              + (val ? '<em>' + escapeHtml(val) + '</em>' : '') + '</b>',
+                        iconSize: [10, 10], iconAnchor: [5, 5] }) }));
   }
   placeLayer = group.addTo(map);
 }
@@ -502,6 +521,7 @@ async function init() {
   document.getElementById('c-lines').onchange = () => applyToggles(map);
   document.getElementById('c-veil').onchange = () => applyToggles(map);
   document.getElementById('c-places').onchange = () => refreshPlaces(map);
+  document.getElementById('c-vals').onchange = () => refreshPlaces(map);
   document.getElementById('c-arrows').onchange = () => refreshArrows(map);
   places = await loadPlaces();
   refreshPlaces(map);
