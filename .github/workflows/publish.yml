@@ -51,9 +51,9 @@ jobs:
         continue-on-error: true
         run: python archive_icon_ch1.py --probe
 
-      - name: Liste des communes de plus de 300 habitants (étiquettes de la carte)
+      - name: Liste des communes de plus de 200 habitants (étiquettes de la carte)
         continue-on-error: true
-        run: python prepare_places.py
+        run: python prepare_places.py --force
 
       - name: Ajuster la correction radiative sur la nuit passée (stations)
         continue-on-error: true
