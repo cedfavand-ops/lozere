@@ -1670,3 +1670,6 @@ day,id,name,source,z_station,lat,lon,tn_obs,tx_obs,tn_fc,tx_fc,tn_icon,tx_icon,a
 2026-12-14,DC-MALBOUZON,Prinsuéjols - Malbouzon,datacake,1160,44.70113,3.15201,-1.8,15.7,-5.39,10.28,-0.41,10.33,0.84,-1.95,4.73,,1.16,1.16,5.0
 2026-12-14,DC-STPAUL,Saint-Paul-le-Froid,datacake,1161,44.81033,3.56122,-0.1,11.8,0.05,10.79,0.22,10.77,0.04,-2.81,-5.48,,1.16,1.16,5.0
 2026-12-14,DC-FRAISSE,Doline du Fraisse - Mas-Saint-Chély,datacake,914,44.28222,3.45117,-5.7,14.8,-3.25,11.62,1.47,11.54,0.92,-2.26,-17.0,,1.16,1.16,5.0
+2026-12-15,DC-MALBOUZON,Prinsuéjols - Malbouzon,datacake,1160,44.70113,3.15201,-5.2,6.8,-0.22,6.19,1.91,6.22,0.92,-1.95,4.73,,1.16,1.16,5.0
+2026-12-15,DC-STPAUL,Saint-Paul-le-Froid,datacake,1161,44.81033,3.56122,-3.0,7.6,-4.11,9.29,1.21,9.27,0.92,-2.81,-5.48,,1.16,1.16,5.0
+2026-12-15,DC-FRAISSE,Doline du Fraisse - Mas-Saint-Chély,datacake,914,44.28222,3.45117,-6.7,8.8,-3.94,7.56,2.86,7.48,0.91,-2.26,-17.0,,1.11,1.16,5.0
