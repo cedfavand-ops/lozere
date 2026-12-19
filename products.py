@@ -1,8 +1,9 @@
 """
 Produits dérivés des prévisions ICON-CH1 sur la JOURNÉE LOCALE DU LENDEMAIN (de 0 h à 0 h, heure de Paris) :
   - pluie 24 h (mm)  : cumul des précipitations totales TOT_PREC (cumulées depuis le début du run) ;
-  - neige 24 h (cm)  : cumul de neige en équivalent eau (SNOW_GSP + SNOW_CON si disponibles) x 10 cm par mm ;
-                       sinon estimée : précipitations de chaque heure x part de neige déduite de T_2M ;
+  - neige 24 h (cm)  : cumul de neige en équivalent eau (SNOW_GSP + SNOW_CON si disponibles), converti en hauteur de
+                       neige fraîche : 1 mm d'eau donne environ 1 cm de neige (rapport 10:1) ;
+                       sinon estimée : précipitations de chaque heure x part de neige déduite de T_2M, converti de la même façon ;
   - rafale maximale 24 h (km/h) : maximum de VMAX_10M sur la journée, avec la direction du vent (U_10M, V_10M)
                        à l'heure de la rafale maximale.
 
@@ -17,7 +18,7 @@ import numpy as np
 
 TZ = ZoneInfo("Europe/Paris")
 UTC = dt.timezone.utc
-SNOW_RATIO = 10.0                 # cm de neige par mm d'eau (valeur courante, 8 à 15 selon la température)
+SNOW_RATIO = 1.0                  # cm de neige fraîche par mm d'eau : 1 mm d'eau = environ 10 mm de neige = 1 cm (rapport 10:1 ; 6:1 à 15:1 selon la température)
 SNOW_T_FULL, SNOW_T_ZERO = 0.5, 2.5   # °C : tout en neige jusqu'à +0,5 ; plus de neige à partir de +2,5
 GUST_FACTOR_FALLBACK = 1.6        # rafale estimée = 1,6 x vent moyen, si VMAX_10M est absent (à signaler)
 
@@ -72,7 +73,7 @@ def snow24_from_accumulated(parts, leads, win):
 def snow24_derived(tot_prec, t2m_c, leads, win):
     """
     Neige estimée en cm : pour chaque heure de la journée, précipitation de l'heure x part de neige (1 jusqu'à +0,5 °C,
-    0 à partir de +2,5 °C, linéaire entre les deux) x 10 cm par mm. Heures manquantes en fin de journée : même rythme
+    0 à partir de +2,5 °C, linéaire entre les deux), converti en cm de neige (1 cm par mm d'eau). Heures manquantes en fin de journée : même rythme
     que les 6 dernières heures. Renvoie (cm, heures prolongées).
     """
     Lmax = int(leads[-1])

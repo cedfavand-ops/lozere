@@ -526,11 +526,11 @@ def weather_fields(extra, t2m_k, lead_hours, run_utc):
         parts = [extra[k] for k in ("SNOW_GSP", "SNOW_CON") if k in extra]
         if parts:
             sn, ex2 = products.snow24_from_accumulated(parts, leads, win)
-            how = "Neige simulée par ICON (équivalent en eau x 10 cm par mm)."
+            how = "Neige simulée par ICON (équivalent en eau, converti à 1 cm de neige fraîche par mm d'eau)."
         elif t2m_k is not None:
             sn, ex2 = products.snow24_derived(P, t2m_k - 273.15, leads, win)
             how = ("Neige ESTIMÉE : précipitations des heures où la température d'ICON est proche de 0 °C ou négative, "
-                   "x 10 cm par mm.")
+                   "converties à 1 cm de neige fraîche par mm d'eau.")
         else:
             sn, ex2, how = None, 0, ""
         if sn is not None:
