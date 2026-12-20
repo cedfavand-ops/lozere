@@ -841,14 +841,14 @@
    "lat": 44.81033,
    "lon": 3.56122,
    "z_station": 1161,
-   "tn": 0.13,
+   "tn": 0.22,
    "tx": 2.25,
    "tn_icon": 0.49,
    "tx_icon": 2.25,
    "alpha": 0.1,
    "motif": -2.81,
    "dz": -5.48,
-   "station_term": 0.01,
+   "station_term": 0.12,
    "motif_term": -0.42
   },
   {
