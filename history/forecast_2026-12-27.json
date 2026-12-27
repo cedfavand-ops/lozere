@@ -12,11 +12,11 @@
  "tx_truncated_at_utc": "2026-12-28T21:00:00+00:00",
  "fallback": false,
  "model": "icon+motif",
- "alpha_mean": 0.02506068195377851,
+ "alpha_mean": 0.025060681953778512,
  "wind_night_mean": 5.762419295654729,
  "cloud_night_mean": 0.9616760110974669,
  "gain_neg": 1.0,
- "bias": -1.3235979666933133,
+ "bias": -1.193007885115501,
  "stations": [
   {
    "id": "00049",
@@ -161,7 +161,7 @@
    "lat": 44.34022,
    "lon": 3.90975,
    "z_station": 680,
-   "tn": 5.82,
+   "tn": 5.86,
    "tx": 13.01,
    "tn_icon": 5.77,
    "tx_icon": 12.81,
@@ -169,7 +169,7 @@
    "motif": 1.79,
    "dz": -42.75,
    "station_term": 0.0,
-   "motif_term": -0.03
+   "motif_term": 0.02
   },
   {
    "id": "STATIC0029",
@@ -263,7 +263,7 @@
    "lat": 44.3104,
    "lon": 3.93694,
    "z_station": 598,
-   "tn": 6.67,
+   "tn": 6.71,
    "tx": 12.05,
    "tn_icon": 7.01,
    "tx_icon": 12.14,
@@ -271,7 +271,7 @@
    "motif": 0.4,
    "dz": 5.39,
    "station_term": 0.0,
-   "motif_term": -0.3
+   "motif_term": -0.27
   },
   {
    "id": "STATIC0430",
@@ -339,7 +339,7 @@
    "motif": -0.8,
    "dz": -62.66,
    "station_term": 0.08,
-   "motif_term": -0.1
+   "motif_term": -0.09
   },
   {
    "id": "48009001",
@@ -484,15 +484,15 @@
    "lat": 44.25917,
    "lon": 3.93183,
    "z_station": 490.0,
-   "tn": 4.21,
+   "tn": 4.26,
    "tx": 13.75,
    "tn_icon": 4.07,
    "tx_icon": 13.81,
    "alpha": 0.55,
    "motif": 0.13,
    "dz": 4.35,
-   "station_term": 1.09,
-   "motif_term": -0.68
+   "station_term": 1.05,
+   "motif_term": -0.61
   },
   {
    "id": "48060001",
@@ -722,7 +722,7 @@
    "lat": 44.16583,
    "lon": 3.85417,
    "z_station": 518.0,
-   "tn": 5.44,
+   "tn": 5.5,
    "tx": 12.51,
    "tn_icon": 5.73,
    "tx_icon": 12.9,
@@ -730,7 +730,7 @@
    "motif": -0.1,
    "dz": 81.79,
    "station_term": 0.82,
-   "motif_term": -0.7
+   "motif_term": -0.63
   },
   {
    "id": "48156002",
@@ -780,7 +780,7 @@
    "alpha": 0.02,
    "motif": -0.53,
    "dz": 83.52,
-   "station_term": -0.01,
+   "station_term": -0.0,
    "motif_term": -0.03
   },
   {
