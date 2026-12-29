@@ -16,7 +16,7 @@
  "wind_night_mean": 5.332452239479042,
  "cloud_night_mean": 0.7488532673909675,
  "gain_neg": 1.0,
- "bias": -0.711966640844154,
+ "bias": -0.5087267151395098,
  "stations": [
   {
    "id": "00049",
@@ -42,7 +42,7 @@
    "lat": 44.53326,
    "lon": 3.16082,
    "z_station": 1330,
-   "tn": 1.38,
+   "tn": 1.41,
    "tx": 5.43,
    "tn_icon": 1.37,
    "tx_icon": 5.25,
@@ -50,7 +50,7 @@
    "motif": -1.51,
    "dz": -32.19,
    "station_term": 0.28,
-   "motif_term": -0.41
+   "motif_term": -0.37
   },
   {
    "id": "000DB",
@@ -110,15 +110,15 @@
    "lat": 44.55038,
    "lon": 3.32928,
    "z_station": 915,
-   "tn": 1.31,
+   "tn": 1.39,
    "tx": 8.13,
    "tn_icon": 2.07,
    "tx_icon": 8.12,
    "alpha": 0.49,
    "motif": 0.09,
    "dz": 7.48,
-   "station_term": -0.49,
-   "motif_term": -0.32
+   "station_term": -0.51,
+   "motif_term": -0.22
   },
   {
    "id": "000VE",
@@ -161,7 +161,7 @@
    "lat": 44.34022,
    "lon": 3.90975,
    "z_station": 680,
-   "tn": 6.29,
+   "tn": 6.32,
    "tx": 10.88,
    "tn_icon": 6.08,
    "tx_icon": 10.67,
@@ -169,7 +169,7 @@
    "motif": 1.79,
    "dz": -42.75,
    "station_term": 0.0,
-   "motif_term": 0.08
+   "motif_term": 0.11
   },
   {
    "id": "STATIC0029",
@@ -195,7 +195,7 @@
    "lat": 44.25774,
    "lon": 3.80916,
    "z_station": 662,
-   "tn": 4.98,
+   "tn": 5.06,
    "tx": 10.87,
    "tn_icon": 5.03,
    "tx_icon": 10.66,
@@ -203,7 +203,7 @@
    "motif": 0.34,
    "dz": -37.21,
    "station_term": 0.0,
-   "motif_term": -0.18
+   "motif_term": -0.1
   },
   {
    "id": "STATIC0290",
@@ -212,7 +212,7 @@
    "lat": 44.46614,
    "lon": 3.34326,
    "z_station": 680,
-   "tn": 1.9,
+   "tn": 1.95,
    "tx": 8.36,
    "tn_icon": 1.96,
    "tx_icon": 8.03,
@@ -220,7 +220,7 @@
    "motif": -0.51,
    "dz": -47.65,
    "station_term": 0.0,
-   "motif_term": -0.26
+   "motif_term": -0.21
   },
   {
    "id": "STATIC0300",
@@ -263,7 +263,7 @@
    "lat": 44.3104,
    "lon": 3.93694,
    "z_station": 598,
-   "tn": 4.78,
+   "tn": 4.98,
    "tx": 10.52,
    "tn_icon": 5.13,
    "tx_icon": 10.61,
@@ -271,7 +271,7 @@
    "motif": 0.4,
    "dz": 5.39,
    "station_term": 0.0,
-   "motif_term": -0.41
+   "motif_term": -0.22
   },
   {
    "id": "STATIC0430",
@@ -280,7 +280,7 @@
    "lat": 44.8496,
    "lon": 3.32418,
    "z_station": 976,
-   "tn": 0.78,
+   "tn": 0.79,
    "tx": 5.61,
    "tn_icon": 1.05,
    "tx_icon": 5.88,
@@ -288,7 +288,7 @@
    "motif": -0.17,
    "dz": 42.45,
    "station_term": 0.0,
-   "motif_term": -0.02
+   "motif_term": -0.01
   },
   {
    "id": "STATIC0466",
@@ -297,7 +297,7 @@
    "lat": 44.4713,
    "lon": 3.92619,
    "z_station": 650,
-   "tn": 4.7,
+   "tn": 4.71,
    "tx": 9.04,
    "tn_icon": 4.2,
    "tx_icon": 8.49,
@@ -305,7 +305,7 @@
    "motif": 0.42,
    "dz": -99.42,
    "station_term": 0.0,
-   "motif_term": -0.02
+   "motif_term": -0.01
   },
   {
    "id": "STATIC0467",
@@ -331,7 +331,7 @@
    "lat": 44.494,
    "lon": 3.852,
    "z_station": 900.0,
-   "tn": 3.15,
+   "tn": 3.24,
    "tx": 7.87,
    "tn_icon": 2.93,
    "tx_icon": 7.45,
@@ -339,7 +339,7 @@
    "motif": -0.8,
    "dz": -62.66,
    "station_term": 0.83,
-   "motif_term": -0.69
+   "motif_term": -0.6
   },
   {
    "id": "48009001",
@@ -348,7 +348,7 @@
    "lat": 44.72717,
    "lon": 3.27983,
    "z_station": 1018.0,
-   "tn": 0.75,
+   "tn": 0.78,
    "tx": 5.19,
    "tn_icon": 1.29,
    "tx_icon": 5.13,
@@ -356,7 +356,7 @@
    "motif": -1.63,
    "dz": -9.15,
    "station_term": -0.45,
-   "motif_term": -0.24
+   "motif_term": -0.22
   },
   {
    "id": "48020003",
@@ -416,15 +416,15 @@
    "lat": 44.63333,
    "lon": 3.23817,
    "z_station": 1088.0,
-   "tn": 1.09,
+   "tn": 1.15,
    "tx": 4.65,
    "tn_icon": 1.08,
    "tx_icon": 4.58,
    "alpha": 0.05,
    "motif": -0.87,
    "dz": -10.77,
-   "station_term": 0.01,
-   "motif_term": -0.08
+   "station_term": 0.09,
+   "motif_term": -0.07
   },
   {
    "id": "48036001",
@@ -433,7 +433,7 @@
    "lat": 44.27033,
    "lon": 3.74683,
    "z_station": 801.0,
-   "tn": 1.46,
+   "tn": 1.65,
    "tx": 8.82,
    "tn_icon": 2.33,
    "tx_icon": 8.76,
@@ -441,7 +441,7 @@
    "motif": -1.37,
    "dz": -12.15,
    "station_term": 1.4,
-   "motif_term": -1.91
+   "motif_term": -1.72
   },
   {
    "id": "48043001",
@@ -484,15 +484,15 @@
    "lat": 44.25917,
    "lon": 3.93183,
    "z_station": 490.0,
-   "tn": 3.36,
+   "tn": 3.65,
    "tx": 12.26,
    "tn_icon": 2.56,
    "tx_icon": 12.29,
    "alpha": 1.0,
    "motif": 0.13,
    "dz": 4.35,
-   "station_term": 2.12,
-   "motif_term": -0.62
+   "station_term": 2.24,
+   "motif_term": -0.42
   },
   {
    "id": "48060001",
@@ -586,15 +586,15 @@
    "lat": 44.51683,
    "lon": 3.48983,
    "z_station": 710.0,
-   "tn": 1.76,
+   "tn": 1.72,
    "tx": 8.01,
    "tn_icon": 2.08,
    "tx_icon": 7.61,
    "alpha": 0.17,
    "motif": -0.18,
    "dz": -69.87,
-   "station_term": -0.61,
-   "motif_term": -0.15
+   "station_term": -0.71,
+   "motif_term": -0.12
   },
   {
    "id": "48095005",
@@ -603,7 +603,7 @@
    "lat": 44.53367,
    "lon": 3.4545,
    "z_station": 932.0,
-   "tn": 2.01,
+   "tn": 2.08,
    "tx": 6.9,
    "tn_icon": 1.81,
    "tx_icon": 7.2,
@@ -611,7 +611,7 @@
    "motif": -0.2,
    "dz": 47.63,
    "station_term": 0.83,
-   "motif_term": -0.31
+   "motif_term": -0.24
   },
   {
    "id": "48103001",
@@ -620,15 +620,15 @@
    "lat": 44.54583,
    "lon": 3.3125,
    "z_station": 746.0,
-   "tn": 0.59,
+   "tn": 0.65,
    "tx": 7.61,
    "tn_icon": 1.87,
    "tx_icon": 7.61,
    "alpha": 0.49,
    "motif": 0.31,
    "dz": -3.01,
-   "station_term": -1.46,
-   "motif_term": -0.24
+   "station_term": -1.52,
+   "motif_term": -0.14
   },
   {
    "id": "48108001",
@@ -671,15 +671,15 @@
    "lat": 44.36567,
    "lon": 3.73833,
    "z_station": 875.0,
-   "tn": 1.04,
+   "tn": 0.97,
    "tx": 9.3,
    "tn_icon": 1.22,
    "tx_icon": 8.84,
    "alpha": 0.41,
    "motif": -0.14,
    "dz": -92.73,
-   "station_term": -0.02,
-   "motif_term": -0.35
+   "station_term": -0.23,
+   "motif_term": -0.27
   },
   {
    "id": "48130002",
@@ -688,7 +688,7 @@
    "lat": 44.20683,
    "lon": 3.5845,
    "z_station": 812.0,
-   "tn": 2.62,
+   "tn": 2.76,
    "tx": 8.11,
    "tn_icon": 3.32,
    "tx_icon": 7.67,
@@ -696,7 +696,7 @@
    "motif": -2.09,
    "dz": -48.41,
    "station_term": 1.44,
-   "motif_term": -2.04
+   "motif_term": -1.9
   },
   {
    "id": "48146001",
@@ -705,7 +705,7 @@
    "lat": 44.40867,
    "lon": 3.43817,
    "z_station": 1018.0,
-   "tn": 0.94,
+   "tn": 0.96,
    "tx": 5.48,
    "tn_icon": 1.08,
    "tx_icon": 5.6,
@@ -713,7 +713,7 @@
    "motif": -0.79,
    "dz": 23.31,
    "station_term": 0.28,
-   "motif_term": -0.28
+   "motif_term": -0.25
   },
   {
    "id": "48148004",
@@ -722,7 +722,7 @@
    "lat": 44.16583,
    "lon": 3.85417,
    "z_station": 518.0,
-   "tn": 6.37,
+   "tn": 6.58,
    "tx": 11.85,
    "tn_icon": 6.04,
    "tx_icon": 12.22,
@@ -730,7 +730,7 @@
    "motif": -0.1,
    "dz": 81.79,
    "station_term": 1.71,
-   "motif_term": -0.84
+   "motif_term": -0.64
   },
   {
    "id": "48156002",
@@ -739,15 +739,15 @@
    "lat": 44.478,
    "lon": 3.16067,
    "z_station": 775.0,
-   "tn": 1.79,
+   "tn": 1.92,
    "tx": 8.12,
    "tn_icon": 1.77,
    "tx_icon": 8.21,
    "alpha": 0.46,
    "motif": -0.77,
    "dz": 17.8,
-   "station_term": 0.86,
-   "motif_term": -0.68
+   "station_term": 0.91,
+   "motif_term": -0.59
   },
   {
    "id": "48176002",
@@ -764,7 +764,7 @@
    "motif": 0.9,
    "dz": -16.28,
    "station_term": -0.0,
-   "motif_term": -0.0
+   "motif_term": 0.0
   },
   {
    "id": "48186001",
@@ -773,15 +773,15 @@
    "lat": 44.31567,
    "lon": 3.65067,
    "z_station": 903.0,
-   "tn": 2.5,
+   "tn": 2.56,
    "tx": 8.01,
    "tn_icon": 3.0,
    "tx_icon": 8.54,
    "alpha": 0.05,
    "motif": -0.53,
    "dz": 83.52,
-   "station_term": 0.06,
-   "motif_term": -0.07
+   "station_term": 0.12,
+   "motif_term": -0.06
   },
   {
    "id": "48187003",
@@ -790,7 +790,7 @@
    "lat": 44.53267,
    "lon": 3.15517,
    "z_station": 1075.0,
-   "tn": 1.45,
+   "tn": 1.47,
    "tx": 5.21,
    "tn_icon": 1.36,
    "tx_icon": 5.14,
@@ -798,7 +798,7 @@
    "motif": -1.11,
    "dz": -22.93,
    "station_term": 0.34,
-   "motif_term": -0.24
+   "motif_term": -0.21
   },
   {
    "id": "48198001",
@@ -807,7 +807,7 @@
    "lat": 44.44167,
    "lon": 3.92833,
    "z_station": 620.0,
-   "tn": 4.69,
+   "tn": 4.7,
    "tx": 9.87,
    "tn_icon": 4.4,
    "tx_icon": 9.56,
@@ -815,7 +815,7 @@
    "motif": -0.18,
    "dz": -61.7,
    "station_term": 0.01,
-   "motif_term": -0.02
+   "motif_term": -0.01
   },
   {
    "id": "DC-MALBOUZON",
@@ -875,15 +875,15 @@
    "lat": 44.28222,
    "lon": 3.45117,
    "z_station": 914,
-   "tn": -1.17,
+   "tn": -1.29,
    "tx": 6.05,
    "tn_icon": 1.75,
    "tx_icon": 5.97,
    "alpha": 0.34,
    "motif": -2.26,
    "dz": -17.0,
-   "station_term": -2.46,
-   "motif_term": -1.02
+   "station_term": -2.7,
+   "motif_term": -0.95
   }
  ]
 }
