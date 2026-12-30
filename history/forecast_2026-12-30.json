@@ -722,14 +722,14 @@
    "lat": 44.16583,
    "lon": 3.85417,
    "z_station": 518.0,
-   "tn": 5.2,
+   "tn": 5.18,
    "tx": 8.26,
    "tn_icon": 5.13,
    "tx_icon": 8.64,
    "alpha": 0.55,
    "motif": -0.1,
    "dz": 81.79,
-   "station_term": 0.91,
+   "station_term": 0.87,
    "motif_term": -0.35
   },
   {
